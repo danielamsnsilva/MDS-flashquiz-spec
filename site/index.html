@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Flash Quiz: answer 8 quick multiple-choice questions against a 15-second clock.">
+  <meta name="theme-color" content="#1e1b4b">
+  <title>Flash Quiz</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%E2%9A%A1%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main id="root" class="app">
+    <noscript>
+      <div class="card">
+        <h1>Flash Quiz</h1>
+        <p>Flash Quiz needs JavaScript to run. Please enable it and reload the page.</p>
+      </div>
+    </noscript>
+  </main>
+
+  <!-- Screen reader announcements for feedback, time-outs and the final score. -->
+  <div id="announcer" class="visually-hidden" aria-live="polite" aria-atomic="true"></div>
+
+  <!-- React 18.3.1 (UMD production builds, kept in the repository; no build step). -->
+  <script defer src="vendor/react.production.min.js"></script>
+  <script defer src="vendor/react-dom.production.min.js"></script>
+  <script defer src="app.js"></script>
+</body>
+</html>

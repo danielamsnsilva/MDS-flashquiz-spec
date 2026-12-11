@@ -1,0 +1,5 @@
+# Netlify serves the static site in site/ as-is. There is no build command
+# (constitution Principle II), and the planning files at the repository root
+# (.specify/, specs/, .claude/) are not published.
+[build]
+  publish = "site"

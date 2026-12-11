@@ -1,0 +1,12 @@
+# OS and editor files
+.DS_Store
+Thumbs.db
+*.tmp
+*.swp
+.vscode/
+.idea/
+
+# Never committed: the project has no package manager dependencies
+node_modules/
+*.log
+.env*
