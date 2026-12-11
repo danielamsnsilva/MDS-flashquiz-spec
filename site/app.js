@@ -9,6 +9,7 @@
   var h = React.createElement;
   var useEffect = React.useEffect;
   var useReducer = React.useReducer;
+  var useRef = React.useRef;
 
   var TIME_LIMIT_MS = 15000;
   var MIN_QUESTIONS = 8;
@@ -129,6 +130,33 @@
         if (state.phase !== 'loading') return state;
         return Object.assign({}, state, { phase: 'error', error: action.message });
 
+      case 'START':
+        if (state.phase !== 'start') return state;
+        return Object.assign({}, state, { phase: 'question', index: 0, results: [] });
+
+      case 'ANSWER': {
+        if (state.phase !== 'question') return state;
+        var question = state.quiz.questions[state.index];
+        var result = {
+          questionId: question.id,
+          chosen: action.option,
+          correct: action.option === question.answer
+        };
+        return Object.assign({}, state, {
+          phase: 'feedback',
+          results: state.results.concat([result])
+        });
+      }
+
+      case 'NEXT': {
+        if (state.phase !== 'feedback') return state;
+        var isLast = state.index >= state.quiz.questions.length - 1;
+        if (isLast) {
+          return Object.assign({}, state, { phase: 'results' });
+        }
+        return Object.assign({}, state, { phase: 'question', index: state.index + 1 });
+      }
+
       default:
         return state;
     }
@@ -152,6 +180,166 @@
       h('h1', { className: 'status-title' }, 'The quiz couldn’t be loaded'),
       h('p', { className: 'error-message' }, props.message),
       h('p', { className: 'muted' }, 'Please try again later.')
+    );
+  }
+
+  function StartScreen(props) {
+    var startRef = useRef(null);
+    useEffect(function () {
+      if (startRef.current) startRef.current.focus();
+    }, []);
+
+    var count = props.quiz.questions.length;
+    return h('div', { className: 'card card--center' },
+      h('p', { className: 'logo', 'aria-hidden': 'true' }, '⚡'),
+      h('h1', { className: 'title' }, props.quiz.title),
+      h('p', { className: 'muted' },
+        count + ' questions · ' + (TIME_LIMIT_MS / 1000) + ' seconds each'),
+      h('button', {
+        ref: startRef,
+        type: 'button',
+        className: 'btn btn--large',
+        onClick: function () { props.dispatch({ type: 'START' }); }
+      }, 'Start')
+    );
+  }
+
+  function ProgressBar(props) {
+    var current = props.index + 1;
+    return h('div', { className: 'progress' },
+      h('p', { className: 'progress__label' },
+        'Question ',
+        h('strong', null, current + '/' + props.total)
+      ),
+      h('div', { className: 'progress__track', 'aria-hidden': 'true' },
+        h('div', {
+          className: 'progress__fill',
+          style: { width: (current / props.total) * 100 + '%' }
+        })
+      )
+    );
+  }
+
+  function feedbackFor(result, answer) {
+    if (result.chosen === null) {
+      return { kind: 'timeout', icon: '⏱', text: 'Time’s up! The answer is ' + answer + '.' };
+    }
+    if (result.correct) {
+      return { kind: 'correct', icon: '✓', text: 'Correct!' };
+    }
+    return { kind: 'incorrect', icon: '✗', text: 'Incorrect. The answer is ' + answer + '.' };
+  }
+
+  function QuestionScreen(props) {
+    var state = props.state;
+    var dispatch = props.dispatch;
+    var questions = state.quiz.questions;
+    var question = questions[state.index];
+    var answered = state.phase === 'feedback';
+    var result = answered ? state.results[state.results.length - 1] : null;
+    var feedback = answered ? feedbackFor(result, question.answer) : null;
+    var isLast = state.index === questions.length - 1;
+
+    var headingRef = useRef(null);
+    var nextRef = useRef(null);
+
+    // Move focus to the question when it appears, and to Next after answering.
+    useEffect(function () {
+      if (headingRef.current) headingRef.current.focus();
+    }, [state.index]);
+
+    useEffect(function () {
+      if (!answered) return;
+      announce(feedback.text);
+      if (nextRef.current) nextRef.current.focus();
+    }, [answered, state.index]);
+
+    var options = question.options.map(function (option, i) {
+      var classes = ['option'];
+      var marker = null;
+      if (answered) {
+        if (option === question.answer) {
+          classes.push('option--correct');
+          marker = '✓';
+        } else if (option === result.chosen) {
+          classes.push('option--incorrect');
+          marker = '✗';
+        } else {
+          classes.push('option--dimmed');
+        }
+      }
+      var stateText = marker === '✓' ? ' (correct answer)'
+        : marker === '✗' ? ' (your answer, incorrect)' : '';
+
+      return h('li', { key: question.id + '-' + i },
+        h('button', {
+          type: 'button',
+          className: classes.join(' '),
+          disabled: answered,
+          onClick: function () { dispatch({ type: 'ANSWER', option: option }); }
+        },
+          h('span', { className: 'option__key', 'aria-hidden': 'true' }, String(i + 1)),
+          h('span', { className: 'option__text' }, option),
+          marker ? h('span', { className: 'option__mark', 'aria-hidden': 'true' }, marker) : null,
+          stateText ? h('span', { className: 'visually-hidden' }, stateText) : null
+        )
+      );
+    });
+
+    return h('div', { className: 'card' },
+      h('div', { className: 'card__top' },
+        h(ProgressBar, { index: state.index, total: questions.length })
+      ),
+      h('h1', {
+        key: question.id,
+        ref: headingRef,
+        tabIndex: -1,
+        className: 'question'
+      }, question.question),
+      h('ol', { className: 'options' }, options),
+      answered
+        ? h('div', { className: 'feedback feedback--' + feedback.kind },
+            h('p', { className: 'feedback__text' },
+              h('span', { className: 'feedback__icon', 'aria-hidden': 'true' }, feedback.icon),
+              ' ',
+              feedback.text
+            ),
+            h('button', {
+              ref: nextRef,
+              type: 'button',
+              className: 'btn',
+              onClick: function () { dispatch({ type: 'NEXT' }); }
+            }, isLast ? 'See results' : 'Next')
+          )
+        : null
+    );
+  }
+
+  function scoreMessage(score, total) {
+    var ratio = total ? score / total : 0;
+    if (ratio >= 7 / 8) return 'Great job!';
+    if (ratio >= 4 / 8) return 'Nice work!';
+    return 'Keep practising!';
+  }
+
+  function ResultsScreen(props) {
+    var state = props.state;
+    var total = state.quiz.questions.length;
+    var score = state.results.filter(function (r) { return r.correct; }).length;
+    var headingRef = useRef(null);
+
+    useEffect(function () {
+      if (headingRef.current) headingRef.current.focus();
+      announce('You scored ' + score + ' out of ' + total + '.');
+    }, []);
+
+    return h('div', { className: 'card card--center' },
+      h('h1', { ref: headingRef, tabIndex: -1, className: 'title' }, 'Your score'),
+      h('p', { className: 'score' },
+        h('span', { className: 'score__value' }, score + ' / ' + total),
+        h('span', { className: 'score__label' }, ' correct')
+      ),
+      h('p', { className: 'score__message' }, scoreMessage(score, total))
     );
   }
 
@@ -193,6 +381,13 @@
     switch (state.phase) {
       case 'error':
         return h(ErrorScreen, { message: state.error });
+      case 'start':
+        return h(StartScreen, { quiz: state.quiz, dispatch: dispatch });
+      case 'question':
+      case 'feedback':
+        return h(QuestionScreen, { state: state, dispatch: dispatch });
+      case 'results':
+        return h(ResultsScreen, { state: state });
       default:
         return h(LoadingScreen);
     }
