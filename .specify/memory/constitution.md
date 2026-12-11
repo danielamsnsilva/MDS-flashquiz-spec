@@ -13,24 +13,28 @@ FlashQuiz MUST be a single-page web application that runs entirely in the browse
 
 Rationale: a static site is cheap to host, quick to deploy, and has no backend to break.
 
-### II. Simplicity First (Plain HTML/CSS/JS)
+### II. Simplicity First (HTML/CSS/JS with React, No Build Step)
 
-FlashQuiz MUST be built with plain HTML, CSS and JavaScript only, the same stack as the
-Flashcards app. This is non-negotiable and has no exception.
+FlashQuiz MUST be built with HTML, CSS and JavaScript, using React as its only UI framework.
+There MUST be no build step: the files in the repository are the files that are deployed.
 
-- The source files MUST be the files that are deployed: they are written by hand and served
-  as-is by the browser.
-- No UI framework (for example React, Vue, Svelte or Angular), no TypeScript or other language
-  that compiles to JavaScript, and no CSS preprocessor or CSS framework.
+- React and ReactDOM MUST be loaded as plain, pinned-version files by the page itself (a copy
+  kept in the repository is preferred; a CDN link MUST name an exact version). No other UI
+  framework (for example Vue, Svelte or Angular) may be added.
+- Components MUST be written in plain JavaScript that browsers run directly (for example
+  `React.createElement`, optionally under a short alias). No JSX, no TypeScript or other
+  language that compiles to JavaScript, and no in-browser compiler such as Babel standalone.
+- Styling MUST be plain CSS files. No CSS preprocessor, CSS framework or CSS-in-JS library.
 - No build, compile, transpile or bundling step, and no package manager dependencies.
-- No third-party library, CDN script or web font may be added without a recorded reason in the
-  feature's `plan.md` that names the requirement it serves and why a few lines of plain code
-  would not do. Any such addition MUST itself be a plain file loaded directly by the page and
-  MUST NOT bring in a framework or build step.
+- No other third-party library, CDN script or web font (including React add-ons such as
+  routers or state libraries) may be added without a recorded reason in the feature's
+  `plan.md` that names the requirement it serves and why a few lines of plain code would not
+  do. Any such addition MUST itself be a plain file loaded directly by the page.
 - Prefer the smallest solution that meets the acceptance criteria; do not build for
   hypothetical future features (YAGNI).
 
-Rationale: few moving parts make the app easy to read, change and deploy.
+Rationale: React gives a clear component and state model for the quiz screens, while having
+no build step keeps the app easy to read, change and deploy as static files.
 
 ### III. Question Data in JSON
 
@@ -75,7 +79,8 @@ Rationale: in a small app with no test suite required, a hands-on check is the q
 ## Technology & Deployment Constraints
 
 - **Languages**: HTML5, CSS3, JavaScript (ES2015+ as supported by current evergreen browsers).
-  Nothing else; see Principle II.
+- **Framework**: React and ReactDOM, pinned to one exact version and loaded without a build
+  step (see Principle II).
 - **Structure**: a small number of static files (for example `index.html`, CSS, JS and the
   questions JSON) at a publish directory Netlify can serve without a build command.
 - **Hosting**: Netlify static site with no build command. A `netlify.toml` is added only if
@@ -108,4 +113,4 @@ principles stated as non-negotiable allow no exception except by amending this c
 - **Compliance review**: checked at the plan's Constitution Check gate and again before a
   feature is called done.
 
-**Version**: 2.0.0 | **Ratified**: 2026-12-10 | **Last Amended**: 2026-12-11
+**Version**: 3.0.0 | **Ratified**: 2026-12-10 | **Last Amended**: 2026-12-11
