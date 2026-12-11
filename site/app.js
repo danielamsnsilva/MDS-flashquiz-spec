@@ -10,6 +10,8 @@
   var useEffect = React.useEffect;
   var useReducer = React.useReducer;
   var useRef = React.useRef;
+  var useState = React.useState;
+  var useLayoutEffect = React.useLayoutEffect;
 
   var TIME_LIMIT_MS = 15000;
   var MIN_QUESTIONS = 8;
@@ -132,7 +134,12 @@
 
       case 'START':
         if (state.phase !== 'start') return state;
-        return Object.assign({}, state, { phase: 'question', index: 0, results: [] });
+        return Object.assign({}, state, {
+          phase: 'question',
+          index: 0,
+          results: [],
+          deadline: action.now + TIME_LIMIT_MS
+        });
 
       case 'ANSWER': {
         if (state.phase !== 'question') return state;
@@ -144,7 +151,19 @@
         };
         return Object.assign({}, state, {
           phase: 'feedback',
+          deadline: null,
           results: state.results.concat([result])
+        });
+      }
+
+      case 'TIMEOUT': {
+        // Ignored unless the same question is still open.
+        if (state.phase !== 'question' || action.index !== state.index) return state;
+        var timedOut = state.quiz.questions[state.index];
+        return Object.assign({}, state, {
+          phase: 'feedback',
+          deadline: null,
+          results: state.results.concat([{ questionId: timedOut.id, chosen: null, correct: false }])
         });
       }
 
@@ -154,7 +173,11 @@
         if (isLast) {
           return Object.assign({}, state, { phase: 'results' });
         }
-        return Object.assign({}, state, { phase: 'question', index: state.index + 1 });
+        return Object.assign({}, state, {
+          phase: 'question',
+          index: state.index + 1,
+          deadline: action.now + TIME_LIMIT_MS
+        });
       }
 
       default:
@@ -199,7 +222,7 @@
         ref: startRef,
         type: 'button',
         className: 'btn btn--large',
-        onClick: function () { props.dispatch({ type: 'START' }); }
+        onClick: function () { props.dispatch({ type: 'START', now: Date.now() }); }
       }, 'Start')
     );
   }
@@ -230,6 +253,64 @@
     return { kind: 'incorrect', icon: '✗', text: 'Incorrect. The answer is ' + answer + '.' };
   }
 
+  /* ------------------------------------------------------------------ *
+   * Countdown (research.md R4): measured against a deadline, so it      *
+   * stays accurate when timers are slowed, e.g. in a background tab.    *
+   * When the deadline is cleared, the last value stays frozen.          *
+   * ------------------------------------------------------------------ */
+  function useCountdown(deadline, onTimeout) {
+    var remainingState = useState(TIME_LIMIT_MS);
+    var remaining = remainingState[0];
+    var setRemaining = remainingState[1];
+    var onTimeoutRef = useRef(onTimeout);
+    onTimeoutRef.current = onTimeout;
+
+    useLayoutEffect(function () {
+      if (deadline === null) return undefined;
+      var fired = false;
+
+      function tick() {
+        var left = Math.max(0, deadline - Date.now());
+        setRemaining(left);
+        if (left === 0 && !fired) {
+          fired = true;
+          onTimeoutRef.current();
+        }
+      }
+
+      tick();
+      var intervalId = window.setInterval(tick, 250);
+      document.addEventListener('visibilitychange', tick);
+      return function () {
+        window.clearInterval(intervalId);
+        document.removeEventListener('visibilitychange', tick);
+      };
+    }, [deadline]);
+
+    return remaining;
+  }
+
+  function Countdown(props) {
+    var seconds = Math.ceil(props.remaining / 1000);
+    var urgent = seconds <= 5;
+    var fraction = props.remaining / TIME_LIMIT_MS;
+    return h('div', {
+      className: 'countdown' + (urgent ? ' countdown--urgent' : ''),
+      role: 'timer',
+      'aria-live': 'off'
+    },
+      h('span', { className: 'countdown__icon', 'aria-hidden': 'true' }, '⏱'),
+      h('span', { className: 'countdown__value' }, seconds + 's'),
+      h('span', { className: 'visually-hidden' }, ' left'),
+      h('span', { className: 'countdown__track', 'aria-hidden': 'true' },
+        h('span', {
+          className: 'countdown__fill',
+          style: { transform: 'scaleX(' + fraction + ')' }
+        })
+      )
+    );
+  }
+
   function QuestionScreen(props) {
     var state = props.state;
     var dispatch = props.dispatch;
@@ -242,6 +323,9 @@
 
     var headingRef = useRef(null);
     var nextRef = useRef(null);
+    var remaining = useCountdown(state.deadline, function () {
+      dispatch({ type: 'TIMEOUT', index: state.index });
+    });
 
     // Move focus to the question when it appears, and to Next after answering.
     useEffect(function () {
@@ -288,7 +372,8 @@
 
     return h('div', { className: 'card' },
       h('div', { className: 'card__top' },
-        h(ProgressBar, { index: state.index, total: questions.length })
+        h(ProgressBar, { index: state.index, total: questions.length }),
+        h(Countdown, { remaining: remaining })
       ),
       h('h1', {
         key: question.id,
@@ -308,7 +393,7 @@
               ref: nextRef,
               type: 'button',
               className: 'btn',
-              onClick: function () { dispatch({ type: 'NEXT' }); }
+              onClick: function () { dispatch({ type: 'NEXT', now: Date.now() }); }
             }, isLast ? 'See results' : 'Next')
           )
         : null
