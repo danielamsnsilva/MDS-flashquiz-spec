@@ -147,12 +147,14 @@ its own.
   - Result (2026-12-11): no `package.json`, `node_modules`, `.ts`, `.jsx` or `.scss` files ✅; no JSX, imports, Babel or debug code in `site/app.js` ✅; no external requests (the only URL is the SVG namespace inside the inline favicon) ✅; questions only in `site/questions.json` ✅. `site/app.js` is 513 lines (about 90 are comments/blank); kept as one file because splitting would add ordered globals across several scripts for no clear gain
 - [X] T033 Manual verification: run quickstart V8 (edit a question in `site/questions.json`, reload, see the change); record here
   - Result (2026-12-11, Chromium via Playwright, on a copy of the site): Q2 read "What is the largest ocean on Earth?"; after editing only the JSON and reloading the same page it read "EDITED: Which ocean is the largest?" (no stale cached copy) ✅
-- [ ] T034 Deploy on Netlify using `netlify.toml` (needs the project owner's Netlify account) and run quickstart V9 on the live URL, including checking that `/specs/` is not reachable; record here
-  - **Open — needs the owner**: no Netlify account is available in this session. `netlify.toml` is in place (`publish = "site"`, no build command)
+- [X] T034 Deploy on Netlify using `netlify.toml` (needs the project owner's Netlify account) and run quickstart V9 on the live URL, including checking that `/specs/` is not reachable; record here
+  - Result (2026-12-11, live at https://flashquiz-spec.netlify.app/, deployed by the owner; checked with Chromium via Playwright): `app.js`, `styles.css` and `questions.json` are byte-identical to the repository ✅; `/specs/…`, `/.specify/…`, `/netlify.toml` and `/README.md` all return 404, so only `site/` is published ✅; full quiz on iPhone 13 emulation and on 1440×900 desktop: score "6 / 8 correct" as expected, no horizontal scroll, Restart → 1/8 15s, no console errors ✅
+  - Note: Netlify adds a comment, a `/.netlify/scripts/hud` script and a fixed "Powered by Netlify" badge to the served `index.html`. At 320×568 the badge covers the right half of the **Next** button on the feedback screen (at 375×667 and larger it covers nothing). This comes from the host, not the app; see T036
 - [ ] T035 Run quickstart V10 (look-and-feel rating by 4 people on phone and desktop); record the ratings here
   - **Open — needs the owner**: requires 4 real reviewers
 - [ ] T036 Final review: confirm every verification task above (T010, T017, T023, T026, T030, T033–T035) is recorded as passed; nothing is called done with an unchecked or failed criterion (constitution Principle V)
-  - **Open**: T034 and T035 are not done yet, and two checks still need a person: a real phone (V5) and a screen reader (V7); the background-tab case (V2.6) should also be re-checked in a real browser. Until then the feature is not called done.
+  - **Open issue (live site)**: the Netlify badge overlaps **Next** on 320×568 screens (see T034); remove the badge in Netlify or decide to accept it
+  - **Open**: T035 is not done yet, and two checks still need a person: a real phone (V5) and a screen reader (V7); the background-tab case (V2.6) should also be re-checked in a real browser. Until then the feature is not called done.
 
 ---
 
