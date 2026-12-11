@@ -1,0 +1,66 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "questions.schema.json",
+  "title": "Flash Quiz question data",
+  "description": "Format of site/questions.json. One rule cannot be expressed in JSON Schema and is checked by the app instead: each question's 'answer' must equal exactly one of its 'options', and question ids must be unique.",
+  "type": "object",
+  "required": ["title", "questions"],
+  "additionalProperties": false,
+  "properties": {
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Quiz name shown on the start screen."
+    },
+    "questions": {
+      "type": "array",
+      "minItems": 8,
+      "description": "Shown one at a time, in this order.",
+      "items": { "$ref": "#/$defs/question" }
+    }
+  },
+  "$defs": {
+    "question": {
+      "type": "object",
+      "required": ["id", "question", "options", "answer"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Unique within the quiz, e.g. \"q1\"."
+        },
+        "question": {
+          "type": "string",
+          "minLength": 1
+        },
+        "options": {
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 4,
+          "uniqueItems": true,
+          "items": { "type": "string", "minLength": 1 },
+          "description": "Shown in this order."
+        },
+        "answer": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Exact text of the correct option."
+        }
+      }
+    }
+  },
+  "examples": [
+    {
+      "title": "Flash Quiz",
+      "questions": [
+        {
+          "id": "q1",
+          "question": "Which planet is known as the Red Planet?",
+          "options": ["Venus", "Mars", "Jupiter", "Mercury"],
+          "answer": "Mars"
+        }
+      ]
+    }
+  ]
+}
