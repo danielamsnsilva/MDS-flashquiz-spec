@@ -180,6 +180,16 @@
         });
       }
 
+      case 'RESTART':
+        // Straight back to question 1 with a fresh score (skips the start screen).
+        if (state.phase !== 'results') return state;
+        return Object.assign({}, state, {
+          phase: 'question',
+          index: 0,
+          results: [],
+          deadline: action.now + TIME_LIMIT_MS
+        });
+
       default:
         return state;
     }
@@ -424,7 +434,12 @@
         h('span', { className: 'score__value' }, score + ' / ' + total),
         h('span', { className: 'score__label' }, ' correct')
       ),
-      h('p', { className: 'score__message' }, scoreMessage(score, total))
+      h('p', { className: 'score__message' }, scoreMessage(score, total)),
+      h('button', {
+        type: 'button',
+        className: 'btn btn--large',
+        onClick: function () { props.dispatch({ type: 'RESTART', now: Date.now() }); }
+      }, '\u21BB Restart')
     );
   }
 
@@ -472,7 +487,7 @@
       case 'feedback':
         return h(QuestionScreen, { state: state, dispatch: dispatch });
       case 'results':
-        return h(ResultsScreen, { state: state });
+        return h(ResultsScreen, { state: state, dispatch: dispatch });
       default:
         return h(LoadingScreen);
     }

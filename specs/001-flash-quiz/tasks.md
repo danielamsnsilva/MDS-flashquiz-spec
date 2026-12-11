@@ -109,9 +109,10 @@ its own.
 
 ### Implementation for User Story 3
 
-- [ ] T024 [US3] Add `RESTART` to the reducer in `site/app.js` (only in `results`): reset `data-model.md` Attempt.index to 0 and Attempt.results to `[]`, set a new Attempt.deadline, → `question`, skipping the start screen (FR-011)
-- [ ] T025 [US3] Add a **Restart** button to `ResultsScreen` in `site/app.js` that dispatches `RESTART`, with no page reload; confirm focus then lands on the question 1 heading (ui-contract Results)
-- [ ] T026 [US3] Manual verification: run quickstart V3; record pass/fail here
+- [X] T024 [US3] Add `RESTART` to the reducer in `site/app.js` (only in `results`): reset `data-model.md` Attempt.index to 0 and Attempt.results to `[]`, set a new Attempt.deadline, → `question`, skipping the start screen (FR-011)
+- [X] T025 [US3] Add a **Restart** button to `ResultsScreen` in `site/app.js` that dispatches `RESTART`, with no page reload; confirm focus then lands on the question 1 heading (ui-contract Results)
+- [X] T026 [US3] Manual verification: run quickstart V3; record pass/fail here
+  - Result (2026-12-11, Chromium via Playwright): attempt 1 scored "2 / 8 correct" ✅; V3.1 Restart → "Question 1/8", 15s, question heading focused, no page reload ✅; V3.2 attempt 2 scored "7 / 8 correct", counting only the new answers ✅; no console errors ✅
 
 **Checkpoint**: All gameplay stories (US1–US3) work.
 
