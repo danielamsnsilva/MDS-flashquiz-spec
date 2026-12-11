@@ -126,10 +126,13 @@ its own.
 
 ### Implementation for User Story 4
 
-- [ ] T027 [US4] Add number-key shortcuts in `site/app.js`: a `keydown` listener active only in the `question` phase that maps keys 1–4 to the matching option (ignored if that option does not exist, and ignored when a modifier key is held) (FR-013)
-- [ ] T028 [P] [US4] Complete the responsive layout in `site/styles.css`: no horizontal scroll at 320, 375, 768 and 1440 px; long question and option text wraps (`overflow-wrap: anywhere`); comfortable layout in short landscape viewports; desktop card centred (FR-016, spec edge cases)
-- [ ] T029 [P] [US4] Visual polish in `site/styles.css`: refine palette, typography, spacing, shadows and hover/active states for an attractive, consistent look on all screens; keep every colour pair at WCAG 2.1 AA (FR-015, FR-020)
-- [ ] T030 [US4] Manual verification: run quickstart V4 steps 3 and 5, V5, V6 and V7 (contrast tool, screen reader if available, reduced motion); record pass/fail here and fix any failures in the relevant task's file
+- [X] T027 [US4] Add number-key shortcuts in `site/app.js`: a `keydown` listener active only in the `question` phase that maps keys 1–4 to the matching option (ignored if that option does not exist, and ignored when a modifier key is held) (FR-013)
+- [X] T028 [P] [US4] Complete the responsive layout in `site/styles.css`: no horizontal scroll at 320, 375, 768 and 1440 px; long question and option text wraps (`overflow-wrap: anywhere`); comfortable layout in short landscape viewports; desktop card centred (FR-016, spec edge cases)
+- [X] T029 [P] [US4] Visual polish in `site/styles.css`: refine palette, typography, spacing, shadows and hover/active states for an attractive, consistent look on all screens; keep every colour pair at WCAG 2.1 AA (FR-015, FR-020)
+- [X] T030 [US4] Manual verification: run quickstart V4 steps 3 and 5, V5, V6 and V7 (contrast tool, screen reader if available, reduced motion); record pass/fail here and fix any failures in the relevant task's file
+  - Result (2026-12-11, Chromium via Playwright): V5 no horizontal scroll on start/question/feedback/results at 320×640, 375×667, 768×1024 and 1440×900 ✅; options 60 px tall ✅; card 640 px wide and centred on desktop ✅; V4.5 very long question/option text wraps at 320 px with no overflow ✅; V4.3 rotating 375×667 → 667×375 mid-question keeps "Question 2/8", the question and the time ✅; V6 keyboard-only full quiz: Start focused → Enter, Tab to options, Space and keys 1–4 answer, Shift+3 and an out-of-range key are ignored, a key after answering is ignored, Enter for Next, results heading focused, Tab → Restart, Enter restarts at 1/8 15s; scored 8/8 ✅; focus ring visible on every button ✅; V7 contrast: 49 text/background pairs across all states, minimum 5.3:1, no failures ✅; focus ring 15.99:1, option border 4.47:1, timer bars ≥ 5.1:1 against the track ✅; reduced motion: card/feedback animations, option transitions, bar transition and urgent pulse all off, countdown still shows the time ✅; feedback uses text + icon, not colour alone ✅
+  - Fixes during verification: focus ring changed from amber (2.2:1 on white, failing AA for UI components) to dark indigo; progress and countdown kept side by side on narrow screens instead of wrapping
+  - **Not checked here**: screen-reader output (no screen reader in this environment; the live-region text was checked instead) and a real phone; both left for the owner's manual pass
 
 **Checkpoint**: The full spec is implemented.
 

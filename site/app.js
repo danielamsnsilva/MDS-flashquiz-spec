@@ -342,6 +342,22 @@
       if (headingRef.current) headingRef.current.focus();
     }, [state.index]);
 
+    // Number keys 1-4 choose the matching option while the question is open.
+    useEffect(function () {
+      if (answered) return undefined;
+      function onKeyDown(event) {
+        if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+        var n = parseInt(event.key, 10);
+        if (!(n >= 1 && n <= question.options.length)) return;
+        event.preventDefault();
+        dispatch({ type: 'ANSWER', option: question.options[n - 1] });
+      }
+      document.addEventListener('keydown', onKeyDown);
+      return function () {
+        document.removeEventListener('keydown', onKeyDown);
+      };
+    }, [answered, question, dispatch]);
+
     useEffect(function () {
       if (!answered) return;
       announce(feedback.text);

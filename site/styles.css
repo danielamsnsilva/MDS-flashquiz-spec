@@ -13,7 +13,7 @@
   --primary-soft: #eef2ff;
   --on-primary: #ffffff;
   --border: #6366f1;
-  --focus: #f59e0b;
+  --focus: #1e1b4b; /* dark ring, offset onto the white card: well above 3:1 */
   --correct: #166534;
   --correct-bg: #dcfce7;
   --incorrect: #b91c1c;
@@ -218,13 +218,13 @@ button {
 /* ---------- Progress ---------- */
 .card__top {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-3) var(--space-4);
+  align-items: flex-end;
+  gap: var(--space-4);
 }
 
 .progress {
-  flex: 1 1 10rem;
+  flex: 1 1 0;
+  min-width: 0;
 }
 
 .progress__label {
@@ -253,7 +253,7 @@ button {
 
 /* ---------- Countdown ---------- */
 .countdown {
-  flex: 0 1 9rem;
+  flex: 0 0 6.5rem;
   display: grid;
   grid-template-columns: 1fr auto auto;
   align-items: center;
@@ -447,6 +447,70 @@ button {
   from {
     opacity: 0;
     transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* ---------- Small screens and short (landscape) screens ---------- */
+@media (max-width: 400px) {
+  .app {
+    padding: var(--space-3);
+  }
+
+  .card {
+    padding: var(--space-4);
+  }
+
+  .title {
+    font-size: 1.75rem;
+  }
+
+  .question {
+    font-size: var(--step-1);
+  }
+
+  .option {
+    padding: var(--space-3);
+  }
+
+  .score__value {
+    font-size: 3rem;
+  }
+}
+
+@media (max-height: 540px) {
+  .app {
+    align-items: flex-start;
+  }
+
+  .options {
+    margin-top: var(--space-4);
+  }
+
+  .feedback {
+    margin-top: var(--space-4);
+  }
+}
+
+/* Larger screens get a little more breathing room. */
+@media (min-width: 768px) {
+  .card {
+    padding: var(--space-6);
+  }
+}
+
+/* ---------- Screen entrance ---------- */
+.card {
+  animation: card-in 250ms ease-out;
+}
+
+@keyframes card-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
   }
   to {
     opacity: 1;
