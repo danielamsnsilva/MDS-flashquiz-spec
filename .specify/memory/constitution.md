@@ -15,12 +15,18 @@ Rationale: a static site is cheap to host, quick to deploy, and has no backend t
 
 ### II. Simplicity First (Plain HTML/CSS/JS)
 
-FlashQuiz MUST use the same stack as the Flashcards app: plain HTML, CSS and JavaScript.
+FlashQuiz MUST be built with plain HTML, CSS and JavaScript only, the same stack as the
+Flashcards app. This is non-negotiable and has no exception.
 
-- No framework, build step, bundler or transpiler unless a written justification in the
-  feature's `plan.md` (Complexity Tracking) shows that plain files cannot meet a requirement.
-- No third-party library, CDN script or web font may be added without a recorded reason that
-  names the requirement it serves and why a few lines of plain code would not do.
+- The source files MUST be the files that are deployed: they are written by hand and served
+  as-is by the browser.
+- No UI framework (for example React, Vue, Svelte or Angular), no TypeScript or other language
+  that compiles to JavaScript, and no CSS preprocessor or CSS framework.
+- No build, compile, transpile or bundling step, and no package manager dependencies.
+- No third-party library, CDN script or web font may be added without a recorded reason in the
+  feature's `plan.md` that names the requirement it serves and why a few lines of plain code
+  would not do. Any such addition MUST itself be a plain file loaded directly by the page and
+  MUST NOT bring in a framework or build step.
 - Prefer the smallest solution that meets the acceptance criteria; do not build for
   hypothetical future features (YAGNI).
 
@@ -69,10 +75,11 @@ Rationale: in a small app with no test suite required, a hands-on check is the q
 ## Technology & Deployment Constraints
 
 - **Languages**: HTML5, CSS3, JavaScript (ES2015+ as supported by current evergreen browsers).
-  No TypeScript, preprocessors or frameworks unless justified under Principle II.
+  Nothing else; see Principle II.
 - **Structure**: a small number of static files (for example `index.html`, CSS, JS and the
   questions JSON) at a publish directory Netlify can serve without a build command.
-- **Hosting**: Netlify static site. A `netlify.toml` or build command is added only if needed.
+- **Hosting**: Netlify static site with no build command. A `netlify.toml` is added only if
+  needed for settings such as headers or redirects.
 - **Local development**: because the app loads JSON with `fetch`, it MUST be tested through a
   local static server rather than opened via `file://`.
 - **Browsers**: current versions of Chrome, Firefox, Safari and Edge, desktop and mobile.
@@ -89,8 +96,9 @@ Rationale: in a small app with no test suite required, a hands-on check is the q
 ## Governance
 
 This constitution takes precedence over other project practices and guidance. Every spec, plan
-and review MUST check compliance with it, and any deviation (for example, adding a library or a
-build step) MUST be justified in writing in the relevant `plan.md`.
+and review MUST check compliance with it. Where a principle allows an exception (for example,
+adding a library under Principle II), it MUST be justified in writing in the relevant `plan.md`;
+principles stated as non-negotiable allow no exception except by amending this constitution.
 
 - **Amendments**: proposed by editing this file with a Sync Impact Report, reviewed, and
   committed in a dedicated commit that explains the change.
@@ -100,4 +108,4 @@ build step) MUST be justified in writing in the relevant `plan.md`.
 - **Compliance review**: checked at the plan's Constitution Check gate and again before a
   feature is called done.
 
-**Version**: 1.0.0 | **Ratified**: 2026-12-10 | **Last Amended**: 2026-12-10
+**Version**: 2.0.0 | **Ratified**: 2026-12-10 | **Last Amended**: 2026-12-11
