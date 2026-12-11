@@ -1,0 +1,53 @@
+{
+  "title": "Flash Quiz",
+  "questions": [
+    {
+      "id": "q1",
+      "question": "Which planet is known as the Red Planet?",
+      "options": ["Venus", "Mars", "Jupiter", "Mercury"],
+      "answer": "Mars"
+    },
+    {
+      "id": "q2",
+      "question": "What is the largest ocean on Earth?",
+      "options": ["Atlantic Ocean", "Indian Ocean", "Pacific Ocean"],
+      "answer": "Pacific Ocean"
+    },
+    {
+      "id": "q3",
+      "question": "How many sides does a hexagon have?",
+      "options": ["5", "6", "7", "8"],
+      "answer": "6"
+    },
+    {
+      "id": "q4",
+      "question": "Which gas do plants absorb from the air for photosynthesis?",
+      "options": ["Oxygen", "Nitrogen", "Carbon dioxide"],
+      "answer": "Carbon dioxide"
+    },
+    {
+      "id": "q5",
+      "question": "Who painted the Mona Lisa?",
+      "options": ["Leonardo da Vinci", "Michelangelo", "Raphael", "Vincent van Gogh"],
+      "answer": "Leonardo da Vinci"
+    },
+    {
+      "id": "q6",
+      "question": "What is the capital city of Australia?",
+      "options": ["Sydney", "Melbourne", "Canberra", "Perth"],
+      "answer": "Canberra"
+    },
+    {
+      "id": "q7",
+      "question": "What is the chemical symbol for gold?",
+      "options": ["Au", "Ag", "Gd"],
+      "answer": "Au"
+    },
+    {
+      "id": "q8",
+      "question": "Which is the longest bone in the human body?",
+      "options": ["Humerus", "Tibia", "Femur", "Spine"],
+      "answer": "Femur"
+    }
+  ]
+}

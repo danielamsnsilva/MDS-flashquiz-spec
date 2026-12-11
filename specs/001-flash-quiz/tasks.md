@@ -34,10 +34,10 @@ its own.
 
 **Purpose**: Create the static site skeleton, React copies and question data.
 
-- [ ] T001 Create the `site/` and `site/vendor/` folders and a `netlify.toml` at the repository root containing only `[build]` with `publish = "site"` and no build command (research R8)
-- [ ] T002 [P] Add React 18.3.1 UMD production builds as `site/vendor/react.production.min.js` and `site/vendor/react-dom.production.min.js`, taken from the official npm packages (e.g. `npm pack react@18.3.1 react-dom@18.3.1` in a scratch folder, then copy `package/umd/*.production.min.js`); add no `package.json` or `node_modules` (research R1)
-- [ ] T003 [P] Write `site/questions.json` with a `title` of "Flash Quiz" and exactly 8 general-knowledge questions, satisfying `data-model.md` Quiz.title, Quiz.questions, Question.id, Question.question, Question.options and Question.answer, and [contracts/questions.schema.json](./contracts/questions.schema.json); mix 3- and 4-option questions so both cases are exercised
-- [ ] T004 [P] Create `site/index.html`: `lang="en"`, `meta charset` and `meta viewport`, `<title>Flash Quiz</title>`, link to `styles.css`, a `<main id="root">`, a visually hidden `<div id="announcer" aria-live="polite">`, a `<noscript>` message, then plain `<script defer>` tags in order: `vendor/react.production.min.js`, `vendor/react-dom.production.min.js`, `app.js`
+- [X] T001 Create the `site/` and `site/vendor/` folders and a `netlify.toml` at the repository root containing only `[build]` with `publish = "site"` and no build command (research R8)
+- [X] T002 [P] Add React 18.3.1 UMD production builds as `site/vendor/react.production.min.js` and `site/vendor/react-dom.production.min.js`, taken from the official npm packages (e.g. `npm pack react@18.3.1 react-dom@18.3.1` in a scratch folder, then copy `package/umd/*.production.min.js`); add no `package.json` or `node_modules` (research R1)
+- [X] T003 [P] Write `site/questions.json` with a `title` of "Flash Quiz" and exactly 8 general-knowledge questions, satisfying `data-model.md` Quiz.title, Quiz.questions, Question.id, Question.question, Question.options and Question.answer, and [contracts/questions.schema.json](./contracts/questions.schema.json); mix 3- and 4-option questions so both cases are exercised
+- [X] T004 [P] Create `site/index.html`: `lang="en"`, `meta charset` and `meta viewport`, `<title>Flash Quiz</title>`, link to `styles.css`, a `<main id="root">`, a visually hidden `<div id="announcer" aria-live="polite">`, a `<noscript>` message, then plain `<script defer>` tags in order: `vendor/react.production.min.js`, `vendor/react-dom.production.min.js`, `app.js`
 
 ---
 
